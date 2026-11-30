@@ -1,69 +1,160 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useState } from 'react';
+import { initialCleaners, initialShifts } from '@/lib/seed';
+import { findAvailableSubstitutes } from '@/lib/matchCleaners';
+import { AlertCircle, CheckCircle2, Clock, MapPin, UserX, ShieldAlert } from 'lucide-react';
+
+export default function Dashboard() {
+  const [shifts, setShifts] = useState(initialShifts);
+  const [cleaners] = useState(initialCleaners);
+  const [selectedShiftId, setSelectedShiftId] = useState<string | null>(null);
+
+  // Simuloi työntekijän sairastuminen
+  const reportSick = (shiftId: string, cleanerId: string) => {
+    setShifts(shifts.map(s => 
+      s.id === shiftId 
+        ? { ...s, assignedCleanerId: null, status: 'unassigned_urgent' } 
+        : s
+    ));
+  };
+
+  // Kiinnitä uusi tuuraaja vuoroon
+  const assignSubstitute = (shiftId: string, cleanerId: string) => {
+    setShifts(shifts.map(s => 
+      s.id === shiftId 
+        ? { ...s, assignedCleanerId: cleanerId, status: 'scheduled' } 
+        : s
+    ));
+    setSelectedShiftId(null); // Sulje valikko
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="min-h-screen bg-gray-50 p-8 text-gray-900">
+      <div className="max-w-5xl mx-auto space-y-8">
+        
+        <header className="flex justify-between items-center border-b pb-4">
+          <div>
+            <h1 className="text-3xl font-bold text-blue-900">Kotova - Työnjohto</h1>
+            <p className="text-gray-500">Päivittäinen vuorosuunnittelu ja poikkeukset</p>
+          </div>
+          <button 
+            onClick={() => setShifts(initialShifts)}
+            className="text-sm bg-white border shadow-sm px-4 py-2 rounded hover:bg-gray-50"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            Nollaa demodata
+          </button>
+        </header>
+
+        <main className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* VASEN: Vuorolista */}
+          <div className="lg:col-span-2 space-y-4">
+            <h2 className="text-xl font-semibold flex items-center gap-2">
+              <Clock className="w-5 h-5" /> Päivän kohteet
+            </h2>
+            
+            {shifts.map(shift => {
+              const isUrgent = shift.status === 'unassigned_urgent';
+              const assignedCleaner = cleaners.find(c => c.id === shift.assignedCleanerId);
+
+              return (
+                <div key={shift.id} className={`p-5 rounded-lg border shadow-sm ${isUrgent ? 'bg-red-50 border-red-200' : 'bg-white'}`}>
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h3 className="font-bold text-lg">{shift.siteName}</h3>
+                      <p className="text-gray-600 flex items-center gap-1 text-sm mt-1">
+                        <MapPin className="w-4 h-4" /> {shift.address} ({shift.startTime} - {shift.endTime})
+                      </p>
+                      
+                      {shift.requiredQualifications.length > 0 && (
+                        <div className="flex gap-2 mt-3">
+                          {shift.requiredQualifications.map(req => (
+                            <span key={req} className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
+                              {req}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="text-right">
+                      {isUrgent ? (
+                        <div className="space-y-2">
+                          <span className="inline-flex items-center gap-1 text-red-600 font-bold bg-red-100 px-3 py-1 rounded-full text-sm">
+                            <AlertCircle className="w-4 h-4" /> Tuuraaja puuttuu
+                          </span>
+                          <button 
+                            onClick={() => setSelectedShiftId(shift.id)}
+                            className="block w-full bg-red-600 text-white px-3 py-1.5 rounded text-sm hover:bg-red-700 transition"
+                          >
+                            Etsi tuuraaja
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          <span className="inline-flex items-center gap-1 text-green-700 font-medium bg-green-50 px-3 py-1 rounded-full text-sm border border-green-200">
+                            <CheckCircle2 className="w-4 h-4" /> {assignedCleaner?.name}
+                          </span>
+                          <button 
+                            onClick={() => reportSick(shift.id, assignedCleaner!.id)}
+                            className="block w-full text-gray-500 text-xs hover:text-red-600 flex items-center justify-end gap-1 transition"
+                          >
+                            <UserX className="w-3 h-3" /> Ilmoita sairauspoissaolo
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* OIKEA: Tuuraajan valinta */}
+          <div>
+            <h2 className="text-xl font-semibold mb-4">Sijaisjärjestely</h2>
+            
+            {!selectedShiftId ? (
+              <div className="bg-white p-6 rounded-lg border text-center text-gray-500 shadow-sm">
+                Klikkaa avoimesta vuorosta "Etsi tuuraaja" nähdäksesi vapaat henkilöt.
+              </div>
+            ) : (
+              <div className="bg-white rounded-lg border shadow-lg overflow-hidden">
+                <div className="bg-blue-900 text-white p-4">
+                  <h3 className="font-medium">Sopivat tuuraajat</h3>
+                </div>
+                <div className="p-2 space-y-2 divide-y">
+                  {findAvailableSubstitutes(shifts.find(s => s.id === selectedShiftId)!, cleaners).map(({ cleaner, isMatch, missingQualifications }) => (
+                    <div key={cleaner.id} className="p-3 pt-4 first:pt-3 flex justify-between items-center">
+                      <div>
+                        <p className={`font-medium ${!isMatch ? 'text-gray-400' : 'text-gray-900'}`}>
+                          {cleaner.name}
+                        </p>
+                        {!isMatch && (
+                          <p className="text-xs text-red-500 flex items-center gap-1 mt-1">
+                            <ShieldAlert className="w-3 h-3" /> Puuttuu: {missingQualifications.join(', ')}
+                          </p>
+                        )}
+                      </div>
+                      <button
+                        disabled={!isMatch}
+                        onClick={() => assignSubstitute(selectedShiftId, cleaner.id)}
+                        className={`px-3 py-1.5 rounded text-sm font-medium transition ${
+                          isMatch 
+                            ? 'bg-blue-100 text-blue-700 hover:bg-blue-200' 
+                            : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                        }`}
+                      >
+                        Valitse
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
