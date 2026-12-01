@@ -124,8 +124,8 @@ export default function Dashboard() {
             
             {!selectedShiftId ? (
               <div className="bg-white p-6 rounded-lg border text-center text-gray-500 shadow-sm">
-                Klikkaa avoimesta vuorosta "Etsi tuuraaja" nähdäksesi vapaat henkilöt.
-                Voit luoda uuden sijaisuustarpeen klikkaamalla varatusta vuorosta "Ilmoita sairauspoissaolo".
+                Klikkaa avoimesta vuorosta &quot;Etsi tuuraaja&quot; nähdäksesi vapaat henkilöt.
+                Voit luoda uuden sijaisuustarpeen klikkaamalla varatusta vuorosta &quot;Ilmoita sairauspoissaolo&quot;.
               </div>
            ) : (
           <div className="bg-white rounded-lg border shadow-lg overflow-hidden">
