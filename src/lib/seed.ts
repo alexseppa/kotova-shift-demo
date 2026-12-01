@@ -1,5 +1,11 @@
 import { Cleaner, Shift } from '../types';
 
+const today = new Date();
+const tomorrow = new Date();
+tomorrow.setDate(today.getDate() + 1);
+
+const formatDate = (date: Date) => new Intl.DateTimeFormat('fi-FI').format(date);
+
 export const initialCleaners: Cleaner[] = [
   { id: 'c1', name: 'Matti Meikäläinen', qualifications: ['ajokortti', 'yhdistelmäkone'], status: 'active' },
   { id: 'c2', name: 'Sari Siivooja', qualifications: ['turvaselvitys', 'yhdistelmäkone'], status: 'active' },
@@ -10,6 +16,7 @@ export const initialCleaners: Cleaner[] = [
 export const initialShifts: Shift[] = [
   {
     id: 's1',
+    date: formatDate(today),
     siteName: 'Toimistokeskus Keilaniemi',
     address: 'Keilaranta 1, Espoo',
     startTime: '06:00',
@@ -20,6 +27,7 @@ export const initialShifts: Shift[] = [
   },
   {
     id: 's2',
+    date: formatDate(today),
     siteName: 'Poliisiasema Vantaa',
     address: 'Kielotie 15, Vantaa',
     startTime: '08:00',
@@ -31,6 +39,7 @@ export const initialShifts: Shift[] = [
   // UUSI AVOIN KOHDE:
   {
     id: 's3',
+    date: formatDate(tomorrow),
     siteName: 'Terveyskeskus Hakunila',
     address: 'Laukkarinne 4, Vantaa',
     startTime: '10:00',

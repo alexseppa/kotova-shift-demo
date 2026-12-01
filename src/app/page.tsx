@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { initialCleaners, initialShifts } from '@/lib/seed';
 import { findAvailableSubstitutes } from '@/lib/matchCleaners';
-import { AlertCircle, CheckCircle2, Clock, MapPin, UserX, ShieldAlert } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, MapPin, UserX, ShieldAlert, Calendar } from 'lucide-react';
 
 export default function Dashboard() {
   const [shifts, setShifts] = useState(initialShifts);
@@ -57,16 +57,25 @@ export default function Dashboard() {
               const assignedCleaner = cleaners.find(c => c.id === shift.assignedCleanerId);
 
               return (
-                <div key={shift.id} className={`p-5 rounded-lg border shadow-sm ${isUrgent ? 'bg-red-50 border-red-200' : 'bg-white'}`}>
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h3 className="font-bold text-lg">{shift.siteName}</h3>
-                      <p className="text-gray-600 flex items-center gap-1 text-sm mt-1">
-                        <MapPin className="w-4 h-4" /> {shift.address} ({shift.startTime} - {shift.endTime})
-                      </p>
-                      
-                      {shift.requiredQualifications.length > 0 && (
-                        <div className="flex gap-2 mt-3">
+               <div key={shift.id} className={`p-5 rounded-lg border shadow-sm ${isUrgent ? 'bg-red-50 border-red-200' : 'bg-white'}`}>
+              <div className="flex justify-between items-start">
+                <div>
+                  <h3 className="font-bold text-lg">{shift.siteName}</h3>
+                  
+                  {/* UUSI AIKA JA PAIKKA -OSIO ALKAA */}
+                  <div className="text-gray-600 text-sm mt-2 space-y-1">
+                    <p className="flex items-center gap-1 font-medium">
+                      <Calendar className="w-4 h-4 text-blue-600" /> {shift.date} &nbsp;|&nbsp; 
+                      <Clock className="w-4 h-4 ml-1 text-blue-600" /> {shift.startTime} - {shift.endTime}
+                    </p>
+                    <p className="flex items-center gap-1">
+                      <MapPin className="w-4 h-4" /> {shift.address}
+                    </p>
+                  </div>
+                  {/* UUSI AIKA JA PAIKKA -OSIO PÄÄTTYY */}
+                  
+                  {shift.requiredQualifications.length > 0 && (
+                    <div className="flex gap-2 mt-3">
                           {shift.requiredQualifications.map(req => (
                             <span key={req} className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
                               {req}
@@ -118,13 +127,26 @@ export default function Dashboard() {
                 Klikkaa avoimesta vuorosta "Etsi tuuraaja" nähdäksesi vapaat henkilöt.
                 Voit luoda uuden sijaisuustarpeen klikkaamalla varatusta vuorosta "Ilmoita sairauspoissaolo".
               </div>
-            ) : (
-              <div className="bg-white rounded-lg border shadow-lg overflow-hidden">
-                <div className="bg-blue-900 text-white p-4">
-                  <h3 className="font-medium">Sopivat tuuraajat</h3>
-                </div>
-                <div className="p-2 space-y-2 divide-y">
-                  {findAvailableSubstitutes(shifts.find(s => s.id === selectedShiftId)!, cleaners).map(({ cleaner, isMatch, missingQualifications }) => (
+           ) : (
+          <div className="bg-white rounded-lg border shadow-lg overflow-hidden">
+            <div className="bg-blue-900 text-white p-4 flex justify-between items-start">
+              <div>
+                <h3 className="font-medium">Sopivat tuuraajat</h3>
+                {(() => {
+                  const shift = shifts.find(s => s.id === selectedShiftId);
+                  return shift ? (
+                    <p className="text-blue-200 text-sm mt-1">
+                      {shift.siteName} &nbsp;|&nbsp; {shift.date} klo {shift.startTime}-{shift.endTime}
+                    </p>
+                  ) : null;
+                })()}
+              </div>
+              <button onClick={() => setSelectedShiftId(null)} className="text-blue-200 hover:text-white text-sm mt-0.5 transition">
+                Sulje
+              </button>
+            </div>
+            <div className="p-2 space-y-2 divide-y">
+              {findAvailableSubstitutes(shifts.find(s => s.id === selectedShiftId)!, cleaners).map(({ cleaner, isMatch, missingQualifications }) => (
                     <div key={cleaner.id} className="p-3 pt-4 first:pt-3 flex justify-between items-center">
                       <div>
                         <p className={`font-medium ${!isMatch ? 'text-gray-400' : 'text-gray-900'}`}>
