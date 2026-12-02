@@ -9,7 +9,7 @@ export interface Cleaner {
 
 export interface Shift {
   id: string;
-  date: string; // esim. "2024-06-15"
+  date: string; 
   siteName: string;
   address: string;
   startTime: string; // esim. "06:00"

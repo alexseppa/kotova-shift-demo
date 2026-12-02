@@ -1,36 +1,88 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kotova – Työnjohto (Minidemo siivousvuorojen toiminnanohjaukseen)
 
-## Getting Started
+Selaimessa toimiva minidemo, joka helpottaa siivousyrityksen päivittäistä työnjohtoa ja äkillisten poikkeustilanteiden (sairauspoissaolot ja avoimet kiireelliset vuorot) hoitamista.
 
-First, run the development server:
+- Live-demo: https://kotova-shift-demo.vercel.app/
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Ratkaistu ongelma ja toteutettu työnkulku
+
+Siivousalan päivittäisessä työnjohdossa tyypillinen ja kiireellinen ongelma on äkillinen sairauspoissaolo tai miehittämätön vuoro kohteessa, joka voi vaatia tiettyjä pätevyyksiä (esimerkiksi turvaselvitys, ajokortti tai yhdistelmäkoneen käyttötaito). Väärän sijaisen lähettäminen kohteeseen aiheuttaa viivästyksiä tai estää työn tekemisen kokonaan.
+
+### Kokeiltava työnkulku ja poikkeustilanteen käsittely
+
+Päivän ja tulevien kohteiden yleisnäkymä: Työnjohtaja näkee vuorot, päivämäärät, kellonajat, osoitteet, kohteen pätevyysvaatimukset sekä vuoron tilan (kiinnitetty siivooja vs. kiireellinen avoin vuoro).
+Poikkeustilanteen luominen (sairauspoissaolo): Varatusta vuorosta voi klikata Ilmoita sairauspoissaolo, jolloin vuoro vapautuu ja muuttuu punaiseksi kiireelliseksi (Tuuraaja puuttuu). Demossa on lisäksi valmiiksi yksi avoin vuoro (Terveyskeskus Hakunila), jolla sijaisvalintaa voi kokeilla heti.
+Sopivan sijaisen etsiminen ja kiinnittäminen: Klikkaamalla Etsi tuuraaja avautuu *Sijaisjärjestely*-paneeli, joka näyttää valitun kohteen tiedot ja arvioi työntekijät aktiivisuuden sekä vaadittujen pätevyyksien perusteella. Jos työntekijä ei täytä vaatimuksia (esim. sairaus tai puuttuva pätevyys), syy näytetään suoraan kortissa ja valintapainike on estetty.
+Demodatan nollaus: Yläpalkin *Nollaa demodata* -painike palauttaa alkuperäisen esimerkkidatan nopeaa uudelleenkokeilua varten.
+
+---
+
+## Tärkeimmät tekniset valinnat
+Teknologiat: Next.js 16 (App Router, Turbopack), React 19, TypeScript 5, Tailwind CSS 4, Lucide-ikonit ja Vitest yksikkötesteihin.
+Liiketoimintalogiikan eriyttäminen: Sijaisen sopivuuslogiikka (`src/lib/matchCleaners.ts`) on eriytetty puhtaaksi TypeScript-funktioksi käyttöliittymästä (`src/app/page.tsx`) ja tyypeistä (`src/types/index.ts`).
+Kevyt, kirjautumisvapaa demotila: Vuoro- ja henkilöstödata (`src/lib/seed.ts`) hallitaan selaimen muistissa Reactin tilalla, jotta demoa voi kokeilla välittömästi ilman tietokanta-asennuksia tai tunnuksia.
+
+### Projektin rakenne
+
+```text
+src/
+├── app/
+│   ├── layout.tsx           Sivun perusrakenne, kieli (fi) ja metadata
+│   ├── page.tsx             Työnjohdon päänäkymä ja sijaisjärjestelypaneeli
+│   └── globals.css          Tailwind CSS -tyylit
+├── lib/
+│   ├── matchCleaners.ts     Sijaisen sopivuus- ja pätevyystarkistuslogiikka
+│   ├── matchCleaners.test.ts  Yksikkötestit sopivuuslogiikalle (Vitest)
+│   └── seed.ts              Kuvitteelliset esimerkkisiivoojat ja -vuorot
+└── types/
+    └── index.ts             TypeScript-tyypit (Qualification, Cleaner, Shift)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Paikallinen käynnistysohje
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Vaatimukset
 
-## Learn More
+- Node.js `22.12+` (tai `24+`) ja npm
 
-To learn more about Next.js, take a look at the following resources:
+### Asennus ja käynnistys
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm install
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Avaa selaimessa [http://localhost:3000](http://localhost:3000).
 
-## Deploy on Vercel
+### Muut komennot
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+# Yksikkötestit (kertaluonteinen ajo)
+npx vitest run
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# Yksikkötestit (watch-tila kehitykseen)
+npm test
+
+# Linttaus
+npm run lint
+
+# Tuotantobuild
+npm run build
+```
+## Testaus
+
+Automaattiset yksikkötestit (Vitest): Tiedosto `src/lib/matchCleaners.test.ts` testaa `findAvailableSubstitutes`-funktion keskeiset säännöt:
+Työntekijä merkitään sopivaksi (`isMatch: true`), kun kaikki vaaditut pätevyydet täyttyvät ja työntekijä on aktiivinen.
+Puuttuvat pätevyydet listataan oikein ja valinta estetään (`isMatch: false`), jos jokin vaatimus puuttuu.
+Ei-aktiivisen (esim. sairaan) työntekijän valinta estetään, vaikka pätevyydet täyttyisivät.
+Tekniset tarkistukset: Varmistettu `npx tsc --noEmit`, `npm run lint` ja `npm run build`.
+Manuaalinen testaus: Kokeiltu selaimessa avoimen vuoron täyttäminen, sairauspoissaolon ilmoittaminen, sijaisen valinta, paneelin sulkeminen sekä demodatan nollaus.
+
+## Tiedossa olevat rajaukset ja jatkokehitysideat
+
+Minidemo on rajattu yhteen selkeään työnjohdon ydinpolkuun. Keskeisimmät tunnistetut keskeneräiset asiat ja seuraavat jatkokehitysaskeleet:
+
+Sairastuneen työntekijän statuksen päivittäminen: Tällä hetkellä *Ilmoita sairauspoissaolo* vapauttaa kyseisen vuoron kiireelliseksi, mutta ei vielä päivitä työntekijän omaa tilaa (`status: 'sick'`) tai vapauta hänen muita saman päivän vuorojaan. Tämän vuoksi juuri sairaaksi ilmoitettu henkilö näkyy vielä sijaislistalla, kunnes henkilöstötila kytketään mukaan `reportSick`-toimintoon.
+Päällekkäisten vuorojen tarkistus (tuplabuukkauksen esto): `findAvailableSubstitutes` tarkistaa tällä hetkellä työntekijän aktiivisuuden ja pätevyydet, muttei vielä vertaa saman päivän päällekkäisiä kellonaikoja tai siirtymäaikoja kohteiden välillä.
+Pysyvä tallennus ja monikäyttäjyys: Tila säilyy vain selaimen muistissa. Tuotantoversiossa tarvittaisiin tietokanta, autentikointi sekä reaaliaikainen päivitys usean työnjohtajan välillä.

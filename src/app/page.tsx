@@ -49,7 +49,7 @@ export default function Dashboard() {
           {/* VASEN: Vuorolista */}
           <div className="lg:col-span-2 space-y-4">
             <h2 className="text-xl font-semibold flex items-center gap-2">
-              <Clock className="w-5 h-5" /> Päivän kohteet
+              <Clock className="w-5 h-5" /> Tulevat vuorot
             </h2>
             
             {shifts.map(shift => {
